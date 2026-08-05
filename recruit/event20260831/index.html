@@ -6,6 +6,7 @@
 <title>🌴 PRECO SUMMER FESTIVAL 2026 🔥｜8/31(月) 江の島</title>
 <!-- 社内向けページのため検索エンジンには載せない -->
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
 <!-- LINE等でシェアしたときのプレビュー表示用OGP -->
 <meta property="og:title" content="🌴 PRECO SUMMER FESTIVAL 2026 🔥">
 <meta property="og:description" content="8/31(月) 11:00-18:00 @江の島！BBQ・ミニ運動会・スイカ割り・海レク。参加費無料、PRECOメンバー全員集合！">
@@ -31,11 +32,14 @@
 
   html { scroll-behavior: smooth; }
 
+  html { background: var(--navy); }
   body {
     font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
     background: var(--navy);
     color: #fff;
+    /* hiddenだとiOS Safariがバーの透け表示をやめてしまうためclipを使う */
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* ---------- 背景アニメーション ---------- */
