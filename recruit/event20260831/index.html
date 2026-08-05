@@ -127,6 +127,13 @@
     -webkit-text-fill-color: transparent;
   }
   .count-cell .unit { font-size: 13px; font-weight: 700; color: #ffcc80; margin-top: 4px; }
+  /* スマホでは4つ横並びに収める */
+  @media (max-width: 480px) {
+    .count-grid { gap: 8px; flex-wrap: nowrap; }
+    .count-cell { min-width: 0; flex: 1; padding: 10px 4px; }
+    .count-cell .num { font-size: 30px; }
+    .count-cell .unit { font-size: 10px; }
+  }
 
   /* ---------- セクション共通 ---------- */
   section { padding: 56px 0; }
@@ -226,28 +233,6 @@
   }
   @keyframes shine { 0% { background-position: 0% 0; } 100% { background-position: 300% 0; } }
 
-  /* ---------- 参加表明 ---------- */
-  .join { text-align: center; }
-  .join-btn {
-    display: inline-block; cursor: pointer; border: none;
-    font-family: inherit; font-weight: 900;
-    font-size: clamp(20px, 4.5vw, 30px); color: #fff;
-    padding: 24px 60px; border-radius: 999px;
-    background: linear-gradient(90deg, var(--fire1), var(--fire2));
-    box-shadow: 0 10px 35px rgba(255,61,0,.5);
-    transition: transform .15s, box-shadow .15s;
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-  .join-btn:hover { transform: scale(1.07); }
-  .join-btn:active { transform: scale(.96); }
-  .join-btn.joined {
-    background: linear-gradient(90deg, #00c853, #64dd17);
-    box-shadow: 0 10px 35px rgba(0,200,83,.5);
-    animation: none;
-  }
-  .join-note { margin-top: 16px; font-size: 13px; color: #90a4ae; }
-  .join-count { margin-top: 20px; font-size: 18px; font-weight: 700; color: #ffe082; min-height: 27px; }
-
   /* ---------- フッター ---------- */
   footer {
     text-align: center; padding: 40px 20px 60px;
@@ -256,15 +241,6 @@
   }
   footer .fire { font-size: 20px; color: #ffab40; font-weight: 900; }
 
-  /* 紙吹雪 */
-  .confetti {
-    position: fixed; z-index: 99; pointer-events: none;
-    width: 10px; height: 14px; top: -20px;
-    animation: confettiFall linear forwards;
-  }
-  @keyframes confettiFall {
-    to { transform: translateY(110vh) rotate(720deg); opacity: .2; }
-  }
 </style>
 </head>
 <body>
@@ -397,14 +373,6 @@
     <div class="free-banner">💰 参加費 無料！！ 💰</div>
   </section>
 
-  <!-- 参加表明 -->
-  <section class="join">
-    <h2 class="sec-title"><span>参加表明はこちら</span><small>JOIN US</small></h2>
-    <button class="join-btn" id="joinBtn" onclick="join()">🔥 参加します！！ 🔥</button>
-    <p class="join-count" id="joinCount"></p>
-    <p class="join-note">※ボタンは気持ちの表明です！正式な出欠は後日の案内にて回答をお願いします</p>
-  </section>
-
   <footer>
     <p>詳細な集合時間・持ち物などは、後日改めてご案内します📢</p>
     <p class="fire">みんなで最高の夏の思い出を作りましょう🔥</p>
@@ -468,47 +436,6 @@
   var timer = setInterval(tick, 1000);
   tick();
 })();
-
-/* ============================================
-   参加表明ボタン
-   ※ブラウザ保存は使わず、セッション中のみ有効
-   ============================================ */
-var joined = false;
-
-function join() {
-  var btn   = document.getElementById('joinBtn');
-  var count = document.getElementById('joinCount');
-
-  if (!joined) {
-    joined = true;
-    btn.classList.add('joined');
-    btn.textContent = '✅ 参加表明ありがとう！最高の夏にしよう🌊';
-    count.textContent = '🎉 あなたの熱意、受け取りました！！';
-    launchConfetti();
-  } else {
-    // 2回目以降も盛り上げる
-    launchConfetti();
-  }
-}
-
-/* 紙吹雪エフェクト（外部ライブラリ不使用） */
-function launchConfetti() {
-  var colors = ['#ff3d00', '#ff9100', '#ffd600', '#00b8d4', '#00c853', '#ffffff'];
-  for (var i = 0; i < 80; i++) {
-    var c = document.createElement('div');
-    c.className = 'confetti';
-    c.style.left = (Math.random() * 100) + 'vw';
-    c.style.background = colors[Math.floor(Math.random() * colors.length)];
-    c.style.animationDuration = (2 + Math.random() * 2) + 's';
-    c.style.animationDelay = (Math.random() * 0.6) + 's';
-    c.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
-    document.body.appendChild(c);
-    // DOMに溜まらないよう自動削除
-    (function (node) {
-      setTimeout(function () { node.remove(); }, 5000);
-    })(c);
-  }
-}
 
 /* ============================================
    背景の浮遊絵文字
