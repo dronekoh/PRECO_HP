@@ -43,7 +43,7 @@
   }
   async function load() {
     if (data) { return data; }
-    var res = await fetch('site.bin', { cache: 'no-cache' });
+    var res = await fetch('site.bin?v=b07e99e6f5');   // 版の番号を付けて、サーバーに残った古いファイルが出ないようにする
     if (!res.ok) { throw new Error('load'); }
     data = new Uint8Array(await res.arrayBuffer());
     return data;
