@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>確認用ページ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#b21a2b;color:#fff;font:400 15px/1.7 "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif}
+  form{width:min(100%,320px)}
+  h1{margin:0 0 4px;font-size:24px;line-height:1.4}
+  p{margin:0 0 20px}
+  label{display:block;margin-bottom:6px;font-weight:700}
+  input,button{width:100%;height:52px;border:0;border-radius:4px;font:inherit}
+  input{padding:0 14px;font-size:17px;color:#15171a;background:#fff}
+  button{margin-top:10px;background:#15171a;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6}
+  :focus-visible{outline:3px solid #fff;outline-offset:3px}
+  #msg{min-height:1.7em;margin:12px 0 0;font-weight:700}
+</style>
+</head>
+<body>
+<form id="gate">
+  <h1>確認用のページです</h1>
+  <p>お伝えしたパスワードを入れてください。</p>
+  <label for="pw">パスワード</label>
+  <input id="pw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+  <button type="submit">ページを見る</button>
+  <p id="msg" role="status"></p>
+</form>
+<script>
+(function () {
+  'use strict';
+  var form = document.getElementById('gate'), input = document.getElementById('pw'), msg = document.getElementById('msg');
+  var button = form.querySelector('button'), KEY = 'test-pw', data = null;
+
+  // 同じタブで開き直したときは、もう一度入れなくて済むようにする（使えない設定のブラウザでは何もしない）
+  function saved(value) {
+    try { if (value === undefined) { return sessionStorage.getItem(KEY); } if (value) { sessionStorage.setItem(KEY, value); } else { sessionStorage.removeItem(KEY); } } catch (e) { /* 保存できなくても表示はできる */ }
+    return null;
+  }
+  async function load() {
+    if (data) { return data; }
+    var res = await fetch('site.bin');
+    if (!res.ok) { throw new Error('load'); }
+    data = new Uint8Array(await res.arrayBuffer());
+    return data;
+  }
+  async function open(password) {
+    var all = await load(), raw = new TextEncoder().encode(password);
+    var base = await crypto.subtle.importKey('raw', raw, 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: all.slice(0, 16), iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var plain;
+    try { plain = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(16, 28) }, key, all.slice(28))); } catch (e) { throw new Error('password'); }
+    var size = new DataView(plain.buffer).getUint32(0, true), start = 4 + size;
+    var site = JSON.parse(new TextDecoder().decode(plain.subarray(4, start))), html = site.html;
+    site.files.forEach(function (f) {
+      var url = URL.createObjectURL(new Blob([plain.subarray(start + f.offset, start + f.offset + f.size)], { type: f.type }));
+      html = html.split(f.path).join(url);
+    });
+    return html;
+  }
+  async function start(password) {
+    button.disabled = true; msg.textContent = '読み込んでいます…';
+    try {
+      var html = await open(password);
+      saved(password);
+      document.open(); document.write(html); document.close();
+    } catch (e) {
+      saved('');
+      button.disabled = false;
+      msg.textContent = e.message === 'password' ? 'パスワードが違います。' : '読み込めませんでした。通信を確かめて、もう一度押してください。';
+      input.select();
+    }
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); start(input.value.trim()); });
+  if (saved()) { start(saved()); }
+})();
+</script>
+</body>
+</html>
