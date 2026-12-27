@@ -43,7 +43,7 @@
   }
   async function load() {
     if (data) { return data; }
-    var res = await fetch('site.bin');
+    var res = await fetch('site.bin', { cache: 'no-cache' });
     if (!res.ok) { throw new Error('load'); }
     data = new Uint8Array(await res.arrayBuffer());
     return data;
